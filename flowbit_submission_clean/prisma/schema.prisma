@@ -1,0 +1,61 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Vendor {
+  id        Int      @id @default(autoincrement())
+  name      String
+  country   String?
+  invoices  Invoice[]
+  createdAt DateTime @default(now())
+}
+
+model Customer {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String?
+  invoices  Invoice[]
+  createdAt DateTime @default(now())
+}
+
+model Invoice {
+  id             Int       @id @default(autoincrement())
+  invoiceNumber  String    @unique
+  vendor         Vendor    @relation(fields: [vendorId], references: [id])
+  vendorId       Int
+  customer       Customer? @relation(fields: [customerId], references: [id])
+  customerId     Int?
+  date           DateTime
+  dueDate        DateTime?
+  status         String
+  currency       String
+  totalAmount    Float
+  lineItems      LineItem[]
+  payments       Payment[]
+  createdAt      DateTime  @default(now())
+}
+
+model LineItem {
+  id         Int     @id @default(autoincrement())
+  invoice    Invoice @relation(fields: [invoiceId], references: [id])
+  invoiceId  Int
+  description String
+  quantity    Float
+  unitPrice   Float
+  total       Float
+}
+
+model Payment {
+  id         Int      @id @default(autoincrement())
+  invoice    Invoice  @relation(fields: [invoiceId], references: [id])
+  invoiceId  Int
+  paidAt     DateTime
+  amount     Float
+  method     String?
+}
